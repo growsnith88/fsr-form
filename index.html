@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Field Service Report</title>
+<script>window.__errs=[];window.addEventListener("error",function(e){var t="Page error: "+e.message+" (line "+e.lineno+":"+e.colno+")";window.__errs.push(t);var show=function(){var b=document.getElementById("jsErr");if(b){b.style.display="block";b.textContent=window.__errs.join(" | ");}else setTimeout(show,300);};show();});</script>
+<style>
+  :root { color-scheme:light; --ink:#1d2433; --muted:#667085; --line:#d0d5dd; --accent:#1f5fbf; --bg:#f4f6fa; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; color:var(--ink); background:var(--bg); }
+  .page { max-width:860px; margin:16px auto; background:#fff; padding:24px; border-radius:12px; box-shadow:0 1px 4px rgba(0,0,0,.08); }
+  header { display:flex; gap:16px; align-items:center; justify-content:space-between; flex-wrap:wrap; border-bottom:2px solid var(--ink); padding-bottom:12px; margin-bottom:16px; }
+  .brand { font-weight:800; font-size:22px; color:#c0392b; }
+  .brand span { color:var(--accent); }
+  .company { text-align:center; flex:1; min-width:240px; }
+  .company h1 { margin:0 0 4px; font-size:19px; text-decoration:underline; }
+  .company p { margin:0; font-size:12.5px; color:var(--muted); line-height:1.4; }
+  h2 { font-size:14px; text-transform:uppercase; letter-spacing:.04em; color:var(--accent); margin:22px 0 8px; }
+  .grid { display:grid; gap:10px 14px; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); }
+  .wide { grid-column:1/-1; }
+  label { display:block; font-size:12.5px; color:var(--muted); margin-bottom:3px; }
+  input[type=text],input[type=tel],input[type=email],input[type=date],input[type=number],textarea,select {
+    width:100%; padding:9px 10px; border:1px solid var(--line); border-radius:7px; font:inherit; font-size:15px; background:#fff; color:var(--ink);
+  }
+  input:focus,textarea:focus { outline:2px solid var(--accent); outline-offset:0; border-color:var(--accent); }
+  textarea { min-height:70px; resize:vertical; }
+  .device { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  .device fieldset { border:1px solid var(--line); border-radius:9px; padding:10px 12px; margin:0; }
+  .device legend { font-weight:600; padding:0 6px; }
+  .device fieldset > div { margin-bottom:8px; }
+  table { width:100%; border-collapse:collapse; }
+  th,td { border:1px solid var(--line); padding:6px; font-size:13px; }
+  th { background:#f0f3f8; font-weight:600; }
+  td input { border:none; padding:6px 4px; }
+  .parts { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; }
+  .chk { display:flex; align-items:center; gap:8px; border:1px solid var(--line); border-radius:7px; padding:8px 10px; font-size:14px; font-weight:600; cursor:pointer; user-select:none; }
+  .chk input { width:18px; height:18px; accent-color:var(--accent); }
+  .chk:has(input:checked) { background:#eaf1fc; border-color:var(--accent); }
+  #othersText { margin-top:6px; display:none; }
+  .radios { display:flex; flex-wrap:wrap; gap:6px; }
+  .radios .chk { font-weight:500; }
+  .sig { border:1px dashed #98a2b3; border-radius:7px; height:110px; width:100%; touch-action:none; background:#fcfcfd; display:block; }
+  .sigwrap { position:relative; }
+  .sigwrap button { position:absolute; top:4px; right:4px; font-size:11px; padding:3px 8px; }
+  .note { font-weight:700; font-style:italic; font-size:13px; background:#fff7e6; border-left:4px solid #f0a020; padding:8px 12px; margin:18px 0; }
+  .rating { display:flex; gap:10px; }
+  .rating label { flex:1; text-align:center; font-size:34px; border:1px solid var(--line); border-radius:9px; padding:8px 0; cursor:pointer; color:inherit; margin:0; }
+  .rating input { display:none; }
+  .rating label:has(input:checked) { background:#eaf1fc; border-color:var(--accent); box-shadow:0 0 0 2px var(--accent) inset; }
+  .rating small { display:block; font-size:12px; color:var(--muted); }
+  .bar { position:sticky; bottom:0; display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap; background:#fff; padding:12px 0 4px; border-top:1px solid var(--line); margin-top:20px; }
+  button { font:inherit; font-size:14px; padding:9px 16px; border-radius:7px; border:1px solid var(--line); background:#fff; cursor:pointer; }
+  button.primary { background:var(--accent); color:#fff; border-color:var(--accent); }
+  .toast { position:fixed; left:50%; bottom:80px; transform:translateX(-50%); background:#1d2433; color:#fff; padding:8px 16px; border-radius:20px; font-size:13px; opacity:0; transition:opacity .3s; pointer-events:none; }
+  .toast.show { opacity:1; }
+  .sheet { position:fixed; inset:0; background:rgba(16,24,40,.45); display:flex; align-items:flex-end; justify-content:center; z-index:10; }
+  .sheet[hidden] { display:none; }
+  .sheet-box { background:#fff; width:100%; max-width:420px; border-radius:14px 14px 0 0; padding:16px; display:flex; flex-direction:column; gap:8px; }
+  .sheet-box h3 { margin:0 0 4px; font-size:16px; }
+  .sheet-box button { text-align:left; padding:12px 14px; }
+  .sheet-box .cancel { text-align:center; }
+  .hint { font-size:12px; color:var(--muted); margin:4px 0; }
+  @media (min-width:601px) { .sheet { align-items:center; } .sheet-box { border-radius:14px; } }
+  .drive { margin-top:20px; border:1px solid var(--line); border-radius:10px; padding:12px 14px; background:#f8fafc; }
+  .drive-head { display:flex; align-items:center; gap:10px; flex-wrap:wrap; justify-content:space-between; }
+  .drive-head b { font-size:15px; }
+  .dot { display:inline-block; width:9px; height:9px; border-radius:50%; background:#98a2b3; margin-right:6px; vertical-align:middle; }
+  .dot.ok { background:#12b76a; } .dot.busy { background:#f79009; } .dot.err { background:#f04438; }
+  #driveMsg { font-size:13.5px; color:var(--muted); margin:6px 0 0; }
+  #driveMsg a { color:var(--accent); font-weight:600; }
+  .drive { margin:0 0 18px; }
+  .folder-view { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-top:8px; font-size:15px; }
+  .folder-view[hidden], .folder-edit[hidden], .drive[hidden] { display:none; }
+  .saveto { margin:0 0 16px; padding:10px 12px; background:#eef4ff; border-radius:8px; font-size:13.5px; }
+  .dup { border:2px solid #f79009; background:#fffaeb; border-radius:10px; padding:12px 14px; margin-top:18px; }
+  .dup[hidden], .submit-msg[hidden] { display:none; }
+  .dup p { margin:0 0 10px; font-size:14.5px; overflow-wrap:anywhere; }
+  .dup-actions { display:flex; gap:8px; flex-wrap:wrap; }
+  .submit-msg { margin:16px 0 0; padding:10px 12px; border-radius:8px; font-size:14.5px; background:#f2f4f7; }
+  .submit-msg.ok { background:#ecfdf3; color:#05603a; }
+  .submit-msg.err { background:#fef3f2; color:#b42318; }
+  .submit-msg.busy { background:#fffaeb; color:#93370d; }
+  form.capture .saveto, form.capture .dup, form.capture .submit-msg { display:none !important; }
+  .guest-note { font-size:13px; color:var(--muted); margin:0; flex-basis:100%; text-align:right; }
+  .folder-view .fname { font-weight:600; overflow-wrap:anywhere; }
+  .folder-view a { color:var(--accent); font-size:13.5px; }
+  .folder-edit { margin-top:8px; }
+  .folder-row { display:flex; gap:8px; flex-wrap:wrap; }
+  .folder-row input { flex:1 1 240px; }
+  button { color:var(--ink); -webkit-text-fill-color:currentColor; }
+  button.primary { color:#fff; }
+  button.submit { font-size:16px; font-weight:700; padding:11px 26px; }
+  button.submit.done { background:#12b76a; border-color:#12b76a; }
+  button:disabled { opacity:.6; cursor:default; }
+  .drive details { margin-top:8px; font-size:13.5px; }
+  .drive details > div { margin-top:8px; display:grid; gap:8px; }
+  .switch { display:flex; align-items:center; gap:8px; font-size:14px; color:var(--ink); }
+  .switch input { width:18px; height:18px; accent-color:var(--accent); }
+  .sheet-box a.btn { display:block; text-decoration:none; color:var(--ink); border:1px solid var(--line); border-radius:7px; padding:12px 14px; font-size:14px; }
+  .sheet-box a.btn[aria-disabled=true] { opacity:.45; pointer-events:none; }
+  .sheet-box .addr { font-size:12px; color:var(--muted); word-break:break-all; margin:-4px 0 2px 4px; }
+  .confirm { display:flex; gap:8px; align-items:center; font-size:14px; }
+  .confirm[hidden] { display:none; }
+  form.capture .bar, form.capture .sigwrap button, form.capture .drive { display:none !important; }
+  form.capture { box-shadow:none; border-radius:0; }
+  @media (max-width:600px) {
+    .page { margin:0; border-radius:0; padding:16px; }
+    .device, .parts { grid-template-columns:1fr 1fr; }
+    .device { grid-template-columns:1fr; }
+    .spec { display:block; } .spec thead { display:none; }
+    .spec tr { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+    .spec td { border:none; padding:0; }
+    .spec td::before { content:attr(data-l); display:block; font-size:12px; color:var(--muted); }
+    .spec td input { border:1px solid var(--line); border-radius:7px; padding:9px 10px; }
+  }
+  @media print {
+    body { background:#fff; } .page { box-shadow:none; margin:0; padding:0; max-width:none; }
+    .bar,.sigwrap button,.toast,.sheet { display:none !important; }
+    input,textarea { border:none !important; border-bottom:1px dotted #999 !important; border-radius:0 !important; padding:2px 0 !important; font-size:12px !important; }
+    textarea { min-height:auto; resize:none; }
+    h2 { margin:12px 0 4px; } .sig { height:70px; border-style:solid; }
+    .rating label { font-size:22px; padding:2px 0; }
+    @page { size:A4; margin:12mm; }
+  }
+</style>
+</head>
+<body>
+<form class="page" id="fsr" autocomplete="off">
+  <header>
+    <div class="brand">electronics<br><span>bazaar</span><small style="font-size:12px">.com</small></div>
+    <div class="company">
+      <h1>GNG Electronics Limited</h1>
+      <p>C/O Raheja District, Plot No Gen 2/1/B Block, D MIDC TTC Industrial Area,<br>Navi Mumbai 400706 &nbsp;·&nbsp; Helpline: 1800 266 4000</p>
+    </div>
+  </header>
+
+  <p class="saveto">📁 Submitted reports are saved to the <b>EB FSR</b> Google Drive folder as <b>FSR_&lt;Case ID&gt;.pdf</b></p>
+
+  <div class="grid">
+    <div><label>Sr No.</label><input type="text" name="srNo"></div>
+    <div><label>Case ID</label><input type="text" name="caseId"></div>
+    <div><label>Date</label><input type="date" name="date"></div>
+  </div>
+
+  <h2>Customer details</h2>
+  <div class="grid">
+    <div><label>Customer name</label><input type="text" name="custName"></div>
+    <div><label>Customer phone no.</label><input type="tel" name="custPhone" inputmode="tel" maxlength="15"></div>
+    <div><label>Customer email (optional, for sharing)</label><input type="email" name="custEmail" inputmode="email"></div>
+    <div class="wide"><label>Address</label><input type="text" name="address"></div>
+    <div><label>City</label><input type="text" name="city"></div>
+    <div><label>State</label><input type="text" name="state" value="Maharashtra"></div>
+    <div><label>Pin code</label><input type="text" name="pin" inputmode="numeric" maxlength="6" pattern="\d{6}"></div>
+  </div>
+
+  <h2>Device</h2>
+  <div class="device">
+    <fieldset>
+      <legend><label class="chk" style="border:none;padding:0;display:inline-flex"><input type="checkbox" name="isLaptop"> Laptop</label></legend>
+      <div><label>Product name</label><input type="text" name="lapProduct"></div>
+      <div><label>Model no.</label><input type="text" name="lapModel"></div>
+      <div><label>Serial no.</label><input type="text" name="lapSerial"></div>
+    </fieldset>
+    <fieldset>
+      <legend><label class="chk" style="border:none;padding:0;display:inline-flex"><input type="checkbox" name="isDesktop"> Desktop</label></legend>
+      <div><label>Product name</label><input type="text" name="deskProduct"></div>
+      <div><label>Model no.</label><input type="text" name="deskModel"></div>
+      <div><label>Serial no.</label><input type="text" name="deskSerial"></div>
+    </fieldset>
+  </div>
+
+  <h2>Configuration</h2>
+  <table class="spec">
+    <thead><tr><th>CPU</th><th>RAM</th><th>HDD/SSD</th><th>LCD</th><th>ODD</th><th>Web cam</th></tr></thead>
+    <tbody><tr>
+      <td data-l="CPU"><input type="text" name="cpu"></td>
+      <td data-l="RAM"><input type="text" name="ram"></td>
+      <td data-l="HDD/SSD"><input type="text" name="storage"></td>
+      <td data-l="LCD"><input type="text" name="lcd"></td>
+      <td data-l="ODD"><input type="text" name="odd"></td>
+      <td data-l="Web cam"><input type="text" name="webcam"></td>
+    </tr></tbody>
+  </table>
+
+  <h2>Problem reported by customer</h2>
+  <textarea name="problem"></textarea>
+
+  <h2>Part required</h2>
+  <div class="parts" id="parts"></div>
+  <input type="text" id="othersText" name="partsOther" placeholder="Specify other parts">
+
+  <h2>Resolution summary</h2>
+  <textarea name="resolution"></textarea>
+
+  <h2>Status after service</h2>
+  <div class="radios">
+    <label class="chk"><input type="radio" name="status" value="Complete"> Complete</label>
+    <label class="chk"><input type="radio" name="status" value="Incomplete"> Incomplete</label>
+    <label class="chk"><input type="radio" name="status" value="Pending for spares"> Pending for spares</label>
+    <label class="chk"><input type="radio" name="status" value="Under observation"> Under observation</label>
+    <label class="chk"><input type="radio" name="status" value="Working solution provided"> Working solution provided</label>
+  </div>
+
+  <h2>Customer acknowledgement</h2>
+  <div class="grid">
+    <div><label>Customer name</label><input type="text" name="ack1Name"></div>
+    <div><label>Date</label><input type="date" name="ack1Date"></div>
+    <div class="wide"><label>Signature</label><div class="sigwrap"><canvas class="sig" data-name="sigCust1"></canvas><button type="button" data-clear>Clear</button></div></div>
+  </div>
+
+  <div class="note">NOTE: Hard disk related issue and replacement may lead to data loss. It is advisable for the customer to back up important files &amp; applications prior to repair activity.</div>
+
+  <h2>Engineer</h2>
+  <div class="grid">
+    <div><label>Engineer name</label><input type="text" name="engName"></div>
+    <div><label>Date</label><input type="date" name="engDate"></div>
+    <div class="wide"><label>Signature</label><div class="sigwrap"><canvas class="sig" data-name="sigEng"></canvas><button type="button" data-clear>Clear</button></div></div>
+  </div>
+
+  <h2>Customer feedback</h2>
+  <label>Customer comments</label>
+  <textarea name="comments"></textarea>
+  <label style="margin-top:12px">Overall service experience</label>
+  <div class="rating">
+    <label><input type="radio" name="rating" value="Poor">😞<small>Poor</small></label>
+    <label><input type="radio" name="rating" value="Good">🙂<small>Good</small></label>
+    <label><input type="radio" name="rating" value="Excellent">😃<small>Excellent</small></label>
+  </div>
+  <div class="grid" style="margin-top:12px">
+    <div><label>Customer name</label><input type="text" name="ack2Name"></div>
+    <div><label>Date</label><input type="date" name="ack2Date"></div>
+    <div class="wide"><label>Signature</label><div class="sigwrap"><canvas class="sig" data-name="sigCust2"></canvas><button type="button" data-clear>Clear</button></div></div>
+  </div>
+
+  <div class="dup" id="dupBox" hidden>
+    <p><b id="dupName"></b> already exists in the Drive folder. What do you want to do?</p>
+    <div class="dup-actions">
+      <button type="button" class="primary" id="dupReplace">Replace old file</button>
+      <button type="button" id="dupCopy">Keep both (save new copy)</button>
+      <button type="button" id="dupCancel">Cancel</button>
+    </div>
+  </div>
+  <p class="submit-msg" id="submitMsg" hidden></p>
+
+  <div class="bar">
+    <span class="confirm" id="newConfirm" hidden>Clear everything? <button type="button" id="newYes">Yes, clear</button><button type="button" id="newNo">No</button></span>
+    <button type="button" id="newBtn">New form</button>
+    <button type="button" id="saveBtn">Save draft</button>
+    <button type="button" id="pdfBtn">Download PDF</button>
+    <button type="button" id="shareBtn">Share ▾</button>
+    <button type="button" class="primary submit" id="submitBtn">Submit</button>
+  </div>
+</form>
+<div class="toast" id="toast"></div>
+<div class="sheet" id="sheet" hidden>
+  <div class="sheet-box">
+    <h3>Share report</h3>
+    <a class="btn" id="waCust" target="_blank" rel="noopener"><b>WhatsApp</b> to customer</a>
+    <a class="btn" id="waAny" target="_blank" rel="noopener"><b>WhatsApp</b> – choose contact</a>
+    <a class="btn" id="mailLink"><b>Email</b></a>
+    <div class="addr" id="mailAddr"></div>
+    <button type="button" data-share="copy"><b>Copy</b> report text</button>
+    <p class="hint" id="shareHint">Sends a text summary. For the signed copy, tap Download PDF and attach it.</p>
+    <button type="button" data-share="close" class="cancel">Close</button>
+  </div>
+</div>
+
+<div id="jsErr" style="display:none;position:fixed;left:8px;right:8px;top:8px;z-index:99;background:#fef3f2;color:#b42318;border:1px solid #f04438;border-radius:8px;padding:8px 12px;font:13px system-ui"></div>
+<script>
+window.addEventListener("error", e => { const b = document.getElementById("jsErr"); if (b) { b.style.display = "block"; b.textContent = "Page error: " + e.message + " (line " + e.lineno + ")"; } });
+const PDF_LIBS = ["https:\/\/cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js", "https:\/\/cdn.jsdelivr.net/npm/html2pdf.js@0.10.1/dist/html2pdf.bundle.min.js"];
+let pdfLibP = null;
+function loadPdfLib() {
+  if (window.html2pdf) return Promise.resolve();
+  if (pdfLibP) return pdfLibP;
+  pdfLibP = (async () => {
+    for (const src of PDF_LIBS) {
+      const ok = await new Promise(res => {
+        const s = document.createElement("script"); s.src = src; s.async = true;
+        const t = setTimeout(() => res(false), 20000);
+        s.onload = () => { clearTimeout(t); res(!!window.html2pdf); };
+        s.onerror = () => { clearTimeout(t); res(false); };
+        document.head.appendChild(s);
+      });
+      if (ok) return;
+    }
+    pdfLibP = null;
+    throw new Error("PDF tool did not load. Check your internet connection and try again.");
+  })();
+  return pdfLibP;
+}
+const PARTS = ["Power Cord","Ac Adapter","Ram Ddr 2,3,4","SSD/HDD","Optical Disk","Keyboard/With Backlight","LCD","LCD Cable","Web Camera","Heat Sink","WIFI Card","Cmos battery","Battery","CPU Fan","Touchpad/With Button","Motherboard","Hinges","Others"];
+const KEY = "fsr-draft-v1";
+const store = { get(k){ try { return localStorage.getItem(k); } catch { return null; } }, set(k,v){ try { localStorage.setItem(k,v); return true; } catch { return false; } }, del(k){ try { localStorage.removeItem(k); } catch {} } };
+const form = document.getElementById("fsr");
+const partsEl = document.getElementById("parts");
+const othersText = document.getElementById("othersText");
+
+PARTS.forEach(p => {
+  const l = document.createElement("label");
+  l.className = "chk";
+  l.innerHTML = `<input type="checkbox" name="parts" value="${p}"> ${p}`;
+  partsEl.appendChild(l);
+});
+partsEl.addEventListener("change", () => {
+  othersText.style.display = form.querySelector('input[value="Others"]').checked ? "block" : "none";
+});
+
+
+const pads = {};
+document.querySelectorAll("canvas.sig").forEach(c => {
+  const ctx = c.getContext("2d");
+  let drawing = false, dirty = false;
+  function fit() {
+    const data = dirty ? c.toDataURL() : null;
+    const r = c.getBoundingClientRect(), d = window.devicePixelRatio || 1;
+    c.width = r.width * d; c.height = r.height * d;
+    ctx.scale(d, d); ctx.lineWidth = 2; ctx.lineCap = "round"; ctx.strokeStyle = "#1d2433";
+    if (data) load(data);
+  }
+  function pos(e) { const r = c.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
+  c.addEventListener("pointerdown", e => { drawing = true; dirty = true; c.setPointerCapture(e.pointerId); ctx.beginPath(); ctx.moveTo(...pos(e)); });
+  c.addEventListener("pointermove", e => { if (!drawing) return; ctx.lineTo(...pos(e)); ctx.stroke(); });
+  ["pointerup","pointercancel"].forEach(t => c.addEventListener(t, () => drawing = false));
+  function clear() { ctx.save(); ctx.setTransform(1,0,0,1,0,0); ctx.clearRect(0,0,c.width,c.height); ctx.restore(); dirty = false; }
+  function load(url) { const img = new Image(); img.onload = () => { const r = c.getBoundingClientRect(); ctx.drawImage(img,0,0,r.width,r.height); }; img.src = url; dirty = true; }
+  c.parentElement.querySelector("[data-clear]").onclick = clear;
+  pads[c.dataset.name] = { get: () => dirty ? c.toDataURL() : "", load, clear, fit };
+  fit();
+});
+window.addEventListener("resize", () => Object.values(pads).forEach(p => p.fit()));
+
+function collect() {
+  const fd = new FormData(form), out = {};
+  for (const [k, v] of fd) {
+    if (k === "parts") (out.parts ||= []).push(v);
+    else out[k] = v;
+  }
+  form.querySelectorAll('input[type=checkbox]:not([name=parts])').forEach(cb => out[cb.name] = cb.checked);
+  for (const n in pads) out[n] = pads[n].get();
+  return out;
+}
+function fill(d) {
+  form.reset();
+  for (const [k, v] of Object.entries(d)) {
+    if (k === "parts") v.forEach(p => { const el = form.querySelector(`input[name=parts][value="${p}"]`); if (el) el.checked = true; });
+    else if (pads[k]) { pads[k].clear(); if (v) pads[k].load(v); }
+    else {
+      const els = form.querySelectorAll(`[name="${k}"]`);
+      els.forEach(el => {
+        if (el.type === "radio") el.checked = el.value === v;
+        else if (el.type === "checkbox") el.checked = !!v;
+        else el.value = v;
+      });
+    }
+  }
+  partsEl.dispatchEvent(new Event("change"));
+}
+function toast(m) { const t = document.getElementById("toast"); t.textContent = m; t.classList.add("show"); setTimeout(() => t.classList.remove("show"), 1800); }
+function today() { const d = new Date(), p = n => String(n).padStart(2, "0"); return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`; }
+function setDefaults() { ["date","engDate"].forEach(n => form.elements[n].value ||= today()); }
+
+document.getElementById("saveBtn").onclick = () => { toast(store.set(KEY, JSON.stringify(collect())) ? "Draft saved on this device" : "Could not save draft here"); };
+const newConfirm = document.getElementById("newConfirm"), newBtn = document.getElementById("newBtn");
+newBtn.onclick = () => { newConfirm.hidden = false; newBtn.hidden = true; };
+document.getElementById("newNo").onclick = () => { newConfirm.hidden = true; newBtn.hidden = false; };
+document.getElementById("newYes").onclick = () => {
+  form.reset(); Object.values(pads).forEach(p => p.clear()); store.del(KEY);
+  partsEl.dispatchEvent(new Event("change")); setDefaults();
+  newConfirm.hidden = true; newBtn.hidden = false;
+  dupBox.hidden = true; setMsg("", ""); submittedSig = ""; submitBtn.classList.remove("done"); submitBtn.textContent = "Submit";
+  window.scrollTo({ top: 0, behavior: "smooth" });
+};
+
+
+function fileBase() {
+  const d = collect();
+  const id = (d.caseId || "").trim().replace(/[\\/:*?"<>|]+/g, "-");
+  return id ? `FSR_${id}` : `FSR_${d.date || today()}`;
+}
+async function makePdf() {
+  await loadPdfLib();
+  form.classList.add("capture");
+  try {
+    return await html2pdf().set({
+      margin: [8, 8, 8, 8],
+      image: { type: "jpeg", quality: 0.82 },
+      html2canvas: { scale: 1.6, useCORS: true, backgroundColor: "#ffffff", windowWidth: 860 },
+      jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
+      pagebreak: { mode: ["css", "legacy"], avoid: [".sigwrap", "fieldset", "table", ".note"] }
+    }).from(form).outputPdf("blob");
+  } finally { form.classList.remove("capture"); }
+}
+
+
+function fmtDate(v) { if (!v) return ""; const [y,m,d] = v.split("-"); return `${d}/${m}/${y}`; }
+function summary() {
+  const d = collect(), L = [];
+  const add = (k, v) => { if (v) L.push(`${k}: ${v}`); };
+  L.push("*Field Service Report – GNG Electronics Limited*");
+  L.push("Helpline: 1800 266 4000", "");
+  add("Sr No", d.srNo); add("Case ID", d.caseId); add("Date", fmtDate(d.date));
+  L.push("");
+  add("Customer", d.custName); add("Phone", d.custPhone);
+  add("Address", [d.address, d.city, d.state, d.pin].filter(Boolean).join(", "));
+  L.push("");
+  const dev = [];
+  if (d.isLaptop || d.lapProduct || d.lapModel || d.lapSerial) dev.push(["Laptop", d.lapProduct, d.lapModel, d.lapSerial]);
+  if (d.isDesktop || d.deskProduct || d.deskModel || d.deskSerial) dev.push(["Desktop", d.deskProduct, d.deskModel, d.deskSerial]);
+  dev.forEach(([t, p, m, s]) => { L.push(`*${t}*`); add("Product", p); add("Model No", m); add("Serial No", s); });
+  const cfg = [["CPU",d.cpu],["RAM",d.ram],["HDD/SSD",d.storage],["LCD",d.lcd],["ODD",d.odd],["Web cam",d.webcam]].filter(x => x[1]).map(x => `${x[0]} ${x[1]}`);
+  if (cfg.length) add("Config", cfg.join(" | "));
+  L.push("");
+  add("*Problem reported*", d.problem);
+  if (d.parts) add("*Parts required*", d.parts.map(p => p === "Others" && d.partsOther ? `Others (${d.partsOther})` : p).join(", "));
+  add("*Resolution*", d.resolution);
+  add("*Status*", d.status);
+  add("Engineer", d.engName);
+  if (d.rating || d.comments) { L.push(""); add("Service rating", d.rating); add("Customer comments", d.comments); }
+  L.push("", "Note: Hard disk related issues and replacement may lead to data loss. Please keep a backup of important files.");
+  return L.join("\n").replace(/\n{3,}/g, "\n\n").trim();
+}
+function waNumber(raw) {
+  let n = (raw || "").replace(/\D/g, "");
+  if (n.length === 11 && n.startsWith("0")) n = n.slice(1);
+  if (n.length === 10) n = "91" + n;
+  return n;
+}
+const sheet = document.getElementById("sheet");
+function refreshShare() {
+  const d = collect(), text = summary(), n = waNumber(d.custPhone);
+  const subject = `Field Service Report${d.caseId ? " – Case " + d.caseId : ""}${d.custName ? " – " + d.custName : ""}`;
+  const waCust = document.getElementById("waCust");
+  if (n.length >= 11) { waCust.href = `https:\/\/wa.me/${n}?text=${encodeURIComponent(text)}`; waCust.removeAttribute("aria-disabled"); waCust.lastChild.textContent = " to customer"; }
+  else { waCust.removeAttribute("href"); waCust.setAttribute("aria-disabled", "true"); waCust.lastChild.textContent = " to customer (add phone no. first)"; }
+  document.getElementById("waAny").href = `https:\/\/wa.me/?text=${encodeURIComponent(text)}`;
+  document.getElementById("mailLink").href = `mailto:${encodeURIComponent(d.custEmail || "")}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}`;
+  document.getElementById("mailAddr").textContent = d.custEmail ? `To: ${d.custEmail} — if your email app doesn't open, use Copy and paste into an email.` : "If your email app doesn't open, use Copy and paste into an email.";
+}
+document.getElementById("shareBtn").onclick = () => { refreshShare(); sheet.hidden = false; };
+sheet.addEventListener("click", async e => {
+  if (e.target === sheet) { sheet.hidden = true; return; }
+  const b = e.target.closest("[data-share]"); if (!b) return;
+  if (b.dataset.share === "copy") {
+    try { await navigator.clipboard.writeText(summary()); toast("Report copied"); }
+    catch { toast("Copy was blocked by the browser"); }
+  }
+  sheet.hidden = true;
+});
+
+
+const $ = id => document.getElementById(id);
+const submitBtn = $("submitBtn"), msgEl = $("submitMsg"), dupBox = $("dupBox"), pdfBtn = $("pdfBtn");
+let submittedSig = "", busy = false, pending = null;
+
+function setMsg(state, text) {
+  msgEl.hidden = !text;
+  msgEl.className = "submit-msg " + (state || "");
+  msgEl.textContent = text || "";
+}
+function sig() { return JSON.stringify(collect()); }
+function markChanged() {
+  if (submitBtn.classList.contains("done") && sig() !== submittedSig) {
+    submitBtn.classList.remove("done"); submitBtn.textContent = "Submit again";
+  }
+}
+const API_URL = "https:\/\/script.google.com/macros/s/AKfycbziAH0Y5aFMAkoySpOZ5XIIGG5oy2OS5HM4fOZQmiVHOv5FngMWi7DZwvsh_deynRlO/exec";
+async function api(body) {
+  let res;
+  try {
+    res = await fetch(API_URL, { method: "POST", body: JSON.stringify(body), credentials: "omit", redirect: "follow", cache: "no-store" });
+  } catch (e) {
+    throw new Error("No internet connection, or Google Drive could not be reached.");
+  }
+  let data;
+  try { data = JSON.parse(await res.text()); }
+  catch (e) { throw new Error("Google Drive gave an unexpected reply (" + res.status + ")."); }
+  if (!data.ok) throw new Error(data.error || "Google Drive refused the request.");
+  return data.result;
+}
+function run(fn, ...args) {
+  if (fn === "checkFile") return api({ action: "check", name: args[0] });
+  if (fn === "saveReport") return api({ action: "save", b64: args[0], name: args[1], mode: args[2] });
+  return Promise.reject(new Error("Unknown action."));
+}
+function blobToB64(blob) {
+  return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(",")[1]); r.onerror = rej; r.readAsDataURL(blob); });
+}
+function errText(e) { return (e && e.message) ? e.message : String(e || "Unknown error"); }
+function lock(on, label) {
+  busy = on; submitBtn.disabled = on; pdfBtn.disabled = on;
+  if (label) submitBtn.textContent = label;
+}
+
+async function save(name, mode) {
+  lock(true, "Submitting…");
+  try {
+    setMsg("busy", `Making ${name}…`);
+    const b64 = pending && pending.name === name ? pending.b64 : await blobToB64(await makePdf());
+    pending = { name, b64, sig: sig() };
+    setMsg("busy", `Saving ${name} to Google Drive…`);
+    const r = await run("saveReport", b64, name, mode);
+    if (r && r.exists) { askDuplicate(name); return; }
+    submittedSig = pending.sig; pending = null;
+    const t = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    setMsg("ok", `✓ Submitted. ${r.name} saved in “${r.folderName}” at ${t}.`);
+    submitBtn.classList.add("done"); submitBtn.textContent = "Submitted ✓";
+    store.set(KEY, JSON.stringify(collect()));
+  } catch (e) {
+    setMsg("err", "Could not submit: " + errText(e) + " Check your internet and try again.");
+    submitBtn.textContent = "Submit";
+  } finally { busy = false; submitBtn.disabled = false; pdfBtn.disabled = false; }
+}
+function askDuplicate(name) {
+  $("dupName").textContent = name;
+  dupBox.hidden = false;
+  setMsg("", "");
+  submitBtn.textContent = "Submit";
+  dupBox.scrollIntoView({ behavior: "smooth", block: "center" });
+}
+$("dupReplace").onclick = () => { dupBox.hidden = true; save(`${fileBase()}.pdf`, "replace"); };
+$("dupCopy").onclick = () => { dupBox.hidden = true; save(`${fileBase()}.pdf`, "copy"); };
+$("dupCancel").onclick = () => { dupBox.hidden = true; pending = null; setMsg("", "Not submitted."); };
+
+submitBtn.onclick = async () => {
+  if (busy) return;
+  dupBox.hidden = true; pending = null;
+  const d = collect();
+  if (!d.caseId || !d.caseId.trim()) { setMsg("err", "Enter the Case ID first — the file is named after it."); form.elements.caseId.focus(); return; }
+  const name = `${fileBase()}.pdf`;
+  lock(true, "Checking…");
+  try {
+    setMsg("busy", "Checking the Drive folder…");
+    const r = await run("checkFile", name);
+    busy = false; submitBtn.disabled = false; pdfBtn.disabled = false;
+    if (r && r.count > 0) { askDuplicate(name); return; }
+    await save(name, "new");
+  } catch (e) {
+    lock(false); submitBtn.textContent = "Submit";
+    setMsg("err", "Could not submit: " + errText(e));
+  }
+};
+
+pdfBtn.onclick = async () => {
+  if (busy) return;
+  lock(true);
+  try {
+    const blob = await makePdf();
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = `${fileBase()}.pdf`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+  } catch (e) { setMsg("err", "Could not make the PDF: " + errText(e)); }
+  finally { lock(false); }
+};
+
+
+let t; form.addEventListener("change", markChanged);
+form.addEventListener("input", () => { clearTimeout(t); t = setTimeout(() => store.set(KEY, JSON.stringify(collect())), 1500); markChanged(); });
+document.querySelectorAll("canvas.sig").forEach(c => c.addEventListener("pointerup", () => { store.set(KEY, JSON.stringify(collect())); markChanged(); }));
+
+const saved = store.get(KEY);
+if (saved) { try { fill(JSON.parse(saved)); } catch {} }
+setDefaults();
+setTimeout(() => loadPdfLib().catch(() => {}), 500);
+</script>
+</body>
+</html>
